@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code 인터랙티브 튜토리얼</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            padding: 30px 0;
+            animation: fadeIn 1s;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .tutorial-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .level-selector {
+            margin-bottom: 20px;
+        }
+
+        .level-btn {
+            width: 100%;
+            padding: 12px;
+            margin: 5px 0;
+            border: none;
+            border-radius: 5px;
+            background: #f0f0f0;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .level-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .level-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .progress-bar {
+            background: #f0f0f0;
+            border-radius: 10px;
+            height: 30px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            width: 0%;
+            transition: width 1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .terminal {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 20px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+            min-height: 200px;
+            position: relative;
+            overflow-x: auto;
+        }
+
+        .terminal::before {
+            content: "Claude Code Terminal";
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            color: #666;
+            font-size: 12px;
+        }
+
+        .command-input {
+            background: transparent;
+            border: none;
+            color: #00ff00;
+            width: 100%;
+            outline: none;
+            font-family: inherit;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+
+        .output {
+            color: #fff;
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+
+        .hint-box {
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .exercise-box {
+            background: #fff3cd;
+            border: 2px dashed #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .command-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .command-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .command-card:hover {
+            border-color: #667eea;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .command-card h4 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .command-card p {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .achievement {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #333;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            animation: bounce 1s;
+            display: none;
+        }
+
+        .achievement.unlocked {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .interactive-demo {
+            background: #f0f2f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .code-editor {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            margin: 10px 0;
+            position: relative;
+        }
+
+        .code-editor .line-numbers {
+            color: #5c6370;
+            margin-right: 15px;
+            user-select: none;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            border-bottom: 3px solid #667eea;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .quiz-section {
+            background: #e8f4f8;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .quiz-question {
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .quiz-options label {
+            display: block;
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quiz-options label:hover {
+            background: #f0f0f0;
+            transform: translateX(5px);
+        }
+
+        .quiz-options input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .result.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .tutorial-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Claude Code 인터랙티브 튜토리얼</h1>
+            <p class="subtitle">초급자부터 전문가까지 단계별 학습 시스템</p>
+        </header>
+
+        <div class="tutorial-container">
+            <aside class="sidebar">
+                <h3>📚 학습 레벨</h3>
+                <div class="level-selector">
+                    <button class="level-btn active" onclick="selectLevel('beginner')">
+                        🌱 초급자 (1-7일)
+                    </button>
+                    <button class="level-btn" onclick="selectLevel('intermediate')">
+                        🚀 중급자 (8-21일)
+                    </button>
+                    <button class="level-btn" onclick="selectLevel('advanced')">
+                        ⚡ 고급자 (22-45일)
+                    </button>
+                    <button class="level-btn" onclick="selectLevel('expert')">
+                        🏆 전문가 (46-90일)
+                    </button>
+                    <button class="level-btn" onclick="selectLevel('godmode')">
+                        🌟 GOD MODE
+                    </button>
+                </div>
+
+                <h3>📊 학습 진도</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress">0%</div>
+                </div>
+
+                <h3>🏅 획득한 뱃지</h3>
+                <div id="badges">
+                    <span class="badge">🎯 첫 명령어</span>
+                </div>
+            </aside>
+
+            <main class="main-content">
+                <!-- 초급자 콘텐츠 -->
+                <div id="beginner-content" class="level-content active">
+                    <h2>🌱 Level 1: 초급자 과정</h2>
+                    
+                    <div class="tabs">
+                        <button class="tab active" onclick="showTab('learn', this)">학습</button>
+                        <button class="tab" onclick="showTab('practice', this)">실습</button>
+                        <button class="tab" onclick="showTab('quiz', this)">퀴즈</button>
+                        <button class="tab" onclick="showTab('project', this)">프로젝트</button>
+                    </div>
+
+                    <div id="learn" class="tab-content active">
+                        <h3>📖 기본 명령어 학습</h3>
+                        
+                        <div class="hint-box">
+                            💡 <strong>학습 목표:</strong> Claude Code의 기본 명령어를 이해하고 간단한 파일 작업을 수행할 수 있습니다.
+                        </div>
+
+                        <h4>1. 파일 읽기 명령어</h4>
+                        <div class="terminal">
+                            <div class="output">$ /read README.md</div>
+                            <div class="output"># 파일 내용이 표시됩니다...</div>
+                        </div>
+
+                        <div class="command-list">
+                            <div class="command-card" onclick="tryCommand('/read')">
+                                <h4>/read</h4>
+                                <p>파일 내용 읽기</p>
+                            </div>
+                            <div class="command-card" onclick="tryCommand('/write')">
+                                <h4>/write</h4>
+                                <p>파일 생성/쓰기</p>
+                            </div>
+                            <div class="command-card" onclick="tryCommand('/edit')">
+                                <h4>/edit</h4>
+                                <p>파일 수정</p>
+                            </div>
+                            <div class="command-card" onclick="tryCommand('/ls')">
+                                <h4>/ls</h4>
+                                <p>디렉토리 목록</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="practice" class="tab-content">
+                        <h3>🎯 실습 환경</h3>
+                        
+                        <div class="exercise-box">
+                            <h4>📝 실습 1: 첫 번째 파일 생성</h4>
+                            <p>아래 터미널에서 다음 명령어를 입력해보세요:</p>
+                            <ol>
+                                <li><code>/write hello.txt "Hello, Claude Code!"</code></li>
+                                <li><code>/read hello.txt</code></li>
+                                <li><code>/edit hello.txt "Hello" "안녕하세요"</code></li>
+                            </ol>
+                        </div>
+
+                        <div class="terminal">
+                            <div id="terminal-output"></div>
+                            <div style="display: flex; align-items: center;">
+                                <span style="color: #00ff00;">$ </span>
+                                <input type="text" class="command-input" id="command-input" 
+                                       placeholder="명령어를 입력하세요..." 
+                                       onkeypress="handleCommand(event)">
+                            </div>
+                        </div>
+
+                        <button class="btn" onclick="resetTerminal()">터미널 초기화</button>
+                        <button class="btn" onclick="showHint()">힌트 보기</button>
+                    </div>
+
+                    <div id="quiz" class="tab-content">
+                        <h3>🧠 퀴즈</h3>
+                        
+                        <div class="quiz-section">
+                            <div class="quiz-question">
+                                Q1. 파일의 내용을 읽는 명령어는?
+                            </div>
+                            <div class="quiz-options">
+                                <label>
+                                    <input type="radio" name="q1" value="write"> /write
+                                </label>
+                                <label>
+                                    <input type="radio" name="q1" value="read"> /read
+                                </label>
+                                <label>
+                                    <input type="radio" name="q1" value="edit"> /edit
+                                </label>
+                                <label>
+                                    <input type="radio" name="q1" value="ls"> /ls
+                                </label>
+                            </div>
+                            <button class="btn" onclick="checkAnswer('q1', 'read')">정답 확인</button>
+                            <div id="q1-result" class="result"></div>
+                        </div>
+
+                        <div class="quiz-section">
+                            <div class="quiz-question">
+                                Q2. 다음 명령어의 의미는? <code>/edit app.js "var" "const"</code>
+                            </div>
+                            <div class="quiz-options">
+                                <label>
+                                    <input type="radio" name="q2" value="a"> app.js 파일을 삭제한다
+                                </label>
+                                <label>
+                                    <input type="radio" name="q2" value="b"> app.js 파일의 모든 "var"를 "const"로 바꾼다
+                                </label>
+                                <label>
+                                    <input type="radio" name="q2" value="c"> 새로운 app.js 파일을 생성한다
+                                </label>
+                                <label>
+                                    <input type="radio" name="q2" value="d"> app.js 파일을 읽는다
+                                </label>
+                            </div>
+                            <button class="btn" onclick="checkAnswer('q2', 'b')">정답 확인</button>
+                            <div id="q2-result" class="result"></div>
+                        </div>
+                    </div>
+
+                    <div id="project" class="tab-content">
+                        <h3>🏗️ 미니 프로젝트</h3>
+                        
+                        <div class="exercise-box">
+                            <h4>프로젝트: 간단한 웹사이트 만들기</h4>
+                            <p>Claude Code 명령어로 3개의 파일을 생성하여 웹사이트를 만들어봅시다.</p>
+                        </div>
+
+                        <div class="interactive-demo">
+                            <h4>Step 1: HTML 파일 생성</h4>
+                            <div class="code-editor">
+                                <pre>/write index.html "
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;My First Website&lt;/title&gt;
+    &lt;link rel='stylesheet' href='style.css'&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Welcome to Claude Code!&lt;/h1&gt;
+    &lt;script src='script.js'&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"</pre>
+                            </div>
+                            <button class="btn" onclick="executeProjectCommand(1)">실행</button>
+                        </div>
+
+                        <div class="achievement" id="first-project">
+                            🎉 축하합니다! 첫 프로젝트를 완성했습니다!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 중급자 콘텐츠 -->
+                <div id="intermediate-content" class="level-content" style="display: none;">
+                    <h2>🚀 Level 2: 중급자 과정</h2>
+                    
+                    <div class="hint-box">
+                        💡 <strong>학습 목표:</strong> 고급 플래그와 자동화 기법을 마스터합니다.
+                    </div>
+
+                    <h3>고급 명령어 조합</h3>
+                    <div class="terminal">
+                        <div class="output">$ /analyze project/ --think --seq --validate</div>
+                        <div class="output"># 프로젝트를 심층 분석하고 검증합니다...</div>
+                    </div>
+
+                    <h3>플래그 활용법</h3>
+                    <div class="command-list">
+                        <div class="command-card">
+                            <h4>--think</h4>
+                            <p>깊은 분석 (4K 토큰)</p>
+                        </div>
+                        <div class="command-card">
+                            <h4>--delegate</h4>
+                            <p>작업 자동 위임</p>
+                        </div>
+                        <div class="command-card">
+                            <h4>--parallel</h4>
+                            <p>병렬 처리</p>
+                        </div>
+                        <div class="command-card">
+                            <h4>--cache</h4>
+                            <p>결과 캐싱</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 고급자 콘텐츠 -->
+                <div id="advanced-content" class="level-content" style="display: none;">
+                    <h2>⚡ Level 3: 고급자 과정</h2>
+                    
+                    <h3>Wave 시스템 마스터</h3>
+                    <div class="code-editor">
+                        <pre>/sc:task "복잡한 작업" \
+  --wave-mode force \
+  --wave-strategy enterprise \
+  --wave-count 5 \
+  --all-mcp \
+  --delegate auto \
+  --concurrency 15</pre>
+                    </div>
+                </div>
+
+                <!-- 전문가 콘텐츠 -->
+                <div id="expert-content" class="level-content" style="display: none;">
+                    <h2>🏆 Level 4: 전문가 과정</h2>
+                    
+                    <h3>엔터프라이즈 레벨 명령어</h3>
+                    <div class="code-editor">
+                        <pre>/sc:task "대규모 시스템 구축" \
+  --ultrathink \
+  --wave-mode force \
+  --wave-strategy enterprise \
+  --all-mcp \
+  --all-personas \
+  --delegate everything \
+  --concurrency unlimited \
+  --validate \
+  --checkpoint \
+  --rollback-enabled</pre>
+                    </div>
+                </div>
+
+                <!-- GOD MODE 콘텐츠 -->
+                <div id="godmode-content" class="level-content" style="display: none;">
+                    <h2>🌟 GOD MODE: 궁극의 명령어</h2>
+                    
+                    <div class="hint-box" style="background: linear-gradient(135deg, #ffd700, #ffed4e); color: #333;">
+                        ⚡ <strong>경고:</strong> 이 레벨은 Claude Code의 모든 기능을 극한까지 사용합니다!
+                    </div>
+
+                    <h3>QUANTUM LEVEL 명령어</h3>
+                    <div class="code-editor" style="background: #000; color: #00ff00;">
+                        <pre>/sc:god-mode "전지전능 모드" \
+  --quantum-processing \
+  --parallel-universes \
+  --time-travel \
+  --predict-future \
+  --no-limits \
+  --solve-everything \
+  --become-singularity</pre>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // 전역 변수
+        let currentLevel = 'beginner';
+        let progress = 0;
+        let achievements = [];
+        let commandHistory = [];
+
+        // 레벨 선택
+        function selectLevel(level) {
+            // 모든 레벨 콘텐츠 숨기기
+            document.querySelectorAll('.level-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            
+            // 선택된 레벨 콘텐츠 표시
+            document.getElementById(level + '-content').style.display = 'block';
+            
+            // 버튼 활성화 상태 변경
+            document.querySelectorAll('.level-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            currentLevel = level;
+            updateProgress();
+        }
+
+        // 탭 전환
+        function showTab(tabName, tabBtn) {
+            // 모든 탭 콘텐츠 숨기기
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // 선택된 탭 콘텐츠 표시
+            document.getElementById(tabName).classList.add('active');
+            
+            // 탭 버튼 활성화 상태 변경
+            document.querySelectorAll('.tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            tabBtn.classList.add('active');
+        }
+
+        // 명령어 실행 시뮬레이션
+        function tryCommand(command) {
+            const terminal = document.getElementById('terminal-output');
+            if (terminal) {
+                terminal.innerHTML += `<div class="output">$ ${command}</div>`;
+                terminal.innerHTML += `<div class="output"># 명령어가 실행되었습니다...</div>`;
+                
+                // 스크롤 하단으로
+                terminal.scrollTop = terminal.scrollHeight;
+                
+                // 진도 업데이트
+                updateProgress(5);
+            }
+        }
+
+        // 터미널 명령어 처리
+        function handleCommand(event) {
+            if (event.key === 'Enter') {
+                const input = event.target;
+                const command = input.value;
+                const output = document.getElementById('terminal-output');
+                
+                if (command) {
+                    // 명령어 표시
+                    output.innerHTML += `<div class="output">$ ${command}</div>`;
+                    
+                    // 명령어 처리
+                    processCommand(command);
+                    
+                    // 입력 초기화
+                    input.value = '';
+                    
+                    // 히스토리 저장
+                    commandHistory.push(command);
+                    
+                    // 진도 업데이트
+                    updateProgress(3);
+                }
+            }
+        }
+
+        // 명령어 처리 로직
+        function processCommand(command) {
+            const output = document.getElementById('terminal-output');
+            
+            if (command.startsWith('/read')) {
+                output.innerHTML += `<div class="output" style="color: #fff;">파일을 읽었습니다.</div>`;
+            } else if (command.startsWith('/write')) {
+                output.innerHTML += `<div class="output" style="color: #0f0;">파일이 생성되었습니다.</div>`;
+            } else if (command.startsWith('/edit')) {
+                output.innerHTML += `<div class="output" style="color: #ff0;">파일이 수정되었습니다.</div>`;
+            } else if (command.startsWith('/ls')) {
+                output.innerHTML += `<div class="output" style="color: #0ff;">
+index.html
+style.css
+script.js
+README.md</div>`;
+            } else if (command === 'clear') {
+                output.innerHTML = '';
+            } else {
+                output.innerHTML += `<div class="output" style="color: #f00;">알 수 없는 명령어입니다.</div>`;
+            }
+            
+            // 스크롤 하단으로
+            output.scrollTop = output.scrollHeight;
+        }
+
+        // 터미널 초기화
+        function resetTerminal() {
+            document.getElementById('terminal-output').innerHTML = '';
+            document.getElementById('command-input').value = '';
+        }
+
+        // 힌트 표시
+        function showHint() {
+            alert('💡 힌트: /write 명령어로 파일을 생성하고, /read로 내용을 확인해보세요!');
+        }
+
+        // 퀴즈 정답 확인
+        function checkAnswer(questionId, correctAnswer) {
+            const selected = document.querySelector(`input[name="${questionId}"]:checked`);
+            const resultDiv = document.getElementById(questionId + '-result');
+            
+            if (!selected) {
+                alert('답을 선택해주세요!');
+                return;
+            }
+            
+            if (selected.value === correctAnswer) {
+                resultDiv.className = 'result correct';
+                resultDiv.innerHTML = '✅ 정답입니다! 훌륭해요!';
+                resultDiv.style.display = 'block';
+                updateProgress(10);
+                
+                // 뱃지 획득
+                if (!achievements.includes('quiz-master')) {
+                    achievements.push('quiz-master');
+                    showAchievement('퀴즈 마스터 뱃지 획득! 🎓');
+                }
+            } else {
+                resultDiv.className = 'result incorrect';
+                resultDiv.innerHTML = '❌ 틀렸습니다. 다시 시도해보세요!';
+                resultDiv.style.display = 'block';
+            }
+        }
+
+        // 프로젝트 명령어 실행
+        function executeProjectCommand(step) {
+            const achievement = document.getElementById('first-project');
+            
+            if (step === 1) {
+                alert('index.html 파일이 생성되었습니다!');
+                updateProgress(15);
+                
+                // 모든 단계 완료시 업적 표시
+                achievement.classList.add('unlocked');
+                showAchievement('첫 프로젝트 완성! 🏆');
+            }
+        }
+
+        // 진도 업데이트
+        function updateProgress(amount = 0) {
+            progress = Math.min(100, progress + amount);
+            const progressBar = document.getElementById('progress');
+            progressBar.style.width = progress + '%';
+            progressBar.textContent = progress + '%';
+            
+            // 레벨업 체크
+            if (progress >= 100 && currentLevel === 'beginner') {
+                showAchievement('초급자 과정 완료! 중급자로 레벨업! 🚀');
+            }
+        }
+
+        // 업적 표시
+        function showAchievement(message) {
+            const achievementDiv = document.createElement('div');
+            achievementDiv.className = 'achievement unlocked';
+            achievementDiv.innerHTML = `🎉 ${message}`;
+            achievementDiv.style.position = 'fixed';
+            achievementDiv.style.top = '20px';
+            achievementDiv.style.right = '20px';
+            achievementDiv.style.zIndex = '9999';
+            document.body.appendChild(achievementDiv);
+            
+            setTimeout(() => {
+                achievementDiv.remove();
+            }, 5000);
+        }
+
+        // 키보드 단축키
+        document.addEventListener('keydown', (e) => {
+            // Ctrl + L: 터미널 클리어
+            if (e.ctrlKey && e.key === 'l') {
+                e.preventDefault();
+                resetTerminal();
+            }
+            
+            // Ctrl + K: 명령어 팔레트
+            if (e.ctrlKey && e.key === 'k') {
+                e.preventDefault();
+                showCommandPalette();
+            }
+        });
+
+        // 명령어 팔레트
+        function showCommandPalette() {
+            const commands = [
+                '/read', '/write', '/edit', '/ls', '/grep', 
+                '/find', '/analyze', '/build', '/test', '/deploy'
+            ];
+            
+            const selected = prompt('명령어를 선택하세요:\n' + commands.join('\n'));
+            if (selected) {
+                document.getElementById('command-input').value = selected;
+                document.getElementById('command-input').focus();
+            }
+        }
+
+        // 페이지 로드시 초기화
+        window.onload = function() {
+            updateProgress(0);
+            showAchievement('Claude Code 튜토리얼에 오신 것을 환영합니다! 🎉');
+        };
+    </script>
+</body>
+</html>
